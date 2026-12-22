@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Overlap</title>
+    <meta name="description" content="Slide across the day to find a meeting time that suits every city." />
+    <meta name="theme-color" content="#f7f7fb" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="home" href="../">← Experiments</a>
+      <h1>Overlap</h1>
+      <p id="summary" aria-live="polite"></p>
+    </header>
+    <main>
+      <div class="controls">
+        <label>Date <input type="date" id="date" /></label>
+        <button type="button" id="best" class="main">Best time</button>
+        <button type="button" id="copy">Copy times</button>
+      </div>
+      <div class="grid" id="grid">
+        <div id="rows"></div>
+        <input type="range" id="slider" min="0" max="47" step="1" aria-label="Meeting time" />
+      </div>
+      <p class="key"><i class="work"></i>Working hours <i class="edge"></i>Early or late <i class="night"></i>Asleep</p>
+      <form id="add">
+        <label for="city">Add a city</label>
+        <input id="city" list="cities" placeholder="Try Tokyo or New York" autocomplete="off" />
+        <datalist id="cities"></datalist>
+        <button type="submit">Add</button>
+        <span id="msg" role="status"></span>
+      </form>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
