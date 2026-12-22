@@ -2,7 +2,7 @@
 
 Find a meeting time that suits every city, on a globe that shows who is awake.
 
-**Try it:** https://oma-afox.github.io/arthur-fox-consulting/experiments/overlap/
+**Try it:** https://afox.im/experiments/overlap/
 
 ## How it works
 
