@@ -5,34 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Overlap</title>
     <meta name="description" content="Slide across the day to find a meeting time that suits every city." />
-    <meta name="theme-color" content="#f7f7fb" />
+    <meta name="theme-color" content="#12143a" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header>
-      <a class="home" href="../">← Experiments</a>
-      <h1>Overlap</h1>
-      <p id="summary" aria-live="polite"></p>
-    </header>
+    <div class="sky">
+      <header>
+        <a class="home" href="../">← Experiments</a>
+        <h1>Overlap</h1>
+        <p id="summary" aria-live="polite"></p>
+        <div class="controls">
+          <button type="button" id="best" class="main">Find the best time</button>
+          <label>Date <input type="date" id="date" /></label>
+        </div>
+      </header>
+      <div class="ball"><canvas id="globe" aria-label="A globe showing where it is day and night at the chosen time"></canvas><div id="tags" aria-hidden="true"></div></div>
+    </div>
     <main>
-      <div class="controls">
-        <label>Date <input type="date" id="date" /></label>
-        <button type="button" id="best" class="main">Best time</button>
-        <button type="button" id="copy">Copy times</button>
-      </div>
       <div class="grid" id="grid">
         <div id="rows"></div>
         <input type="range" id="slider" min="0" max="47" step="1" aria-label="Meeting time" />
       </div>
       <p class="key"><i class="work"></i>Working hours <i class="edge"></i>Early or late <i class="night"></i>Asleep</p>
-      <form id="add">
-        <label for="city">Add a city</label>
-        <input id="city" list="cities" placeholder="Try Tokyo or New York" autocomplete="off" />
-        <datalist id="cities"></datalist>
-        <button type="submit">Add</button>
-        <span id="msg" role="status"></span>
-      </form>
+      <div class="foot">
+        <form id="add">
+          <label for="city">Add a city</label>
+          <div class="line"><input id="city" list="cities" placeholder="Try Tokyo or Berlin" autocomplete="off" /><datalist id="cities"></datalist><button type="submit">Add</button></div>
+          <span id="msg" role="status"></span>
+        </form>
+        <div class="book">
+          <label for="length">Book it for</label>
+          <div class="line">
+            <select id="length"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">90 minutes</option></select>
+            <a id="google" class="button" target="_blank" rel="noopener">Google Calendar</a>
+            <button type="button" id="ics">Other calendars</button>
+          </div>
+          <div class="line"><button type="button" id="copy">Copy the times</button><button type="button" id="share">Copy a link</button></div>
+        </div>
+      </div>
     </main>
     <script type="module" src="./main.js"></script>
   </body>
