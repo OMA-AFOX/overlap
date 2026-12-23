@@ -1,6 +1,6 @@
 import { makeGlobe } from './globe.js';
 import { CITIES } from './places.js';
-import { OFFICE, STEPS, bestStep, googleLink, invite, kind, midnight, sun, wall } from './zones.js';
+import { OFFICE, STEPS, bestStep, daylight, googleLink, invite, kind, midnight, sun, wall } from './zones.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, className, text) => { const n = document.createElement(tag); if (className) n.className = className; if (text != null) n.textContent = text; return n; };
@@ -40,16 +40,25 @@ function rows() {
     set.type = drop.type = 'button'; set.setAttribute('aria-expanded', s.open === p.city); drop.setAttribute('aria-label', `Remove ${p.city}`); drop.hidden = s.people.length < 2;
     set.addEventListener('click', () => { s.open = s.open === p.city ? null : p.city; rows(); times(); });
     drop.addEventListener('click', () => { s.people.splice(i, 1); all(); });
-    head.append(name, time, set, drop); row.append(head);
+    const [zone, lat, lng] = CITIES[p.city], sunny = daylight(midnight(new Date(wall(from + 12 * 36e5, zone).day * 864e5).toISOString().slice(0, 10), zone), lat, lng, zone);
+    const day = el('span', 'sun', sunny === 'never' ? 'No daylight' : sunny === 'always' ? 'Light all day' : `Light ${clock(sunny.up)} to ${clock(sunny.down)}`);
+    head.append(name, time, day, set, drop); row.append(head);
     if (s.open === p.city) {
       const box = el('div', 'hours'), pick = (n, label) => { const l = el('label', '', `${label} `), sel = el('select'); for (let h = n ? p.hours[0] + 0.5 : 0; n ? h <= 24 : h < p.hours[1]; h += 0.5) sel.append(new Option(clock(h), h, false, h === p.hours[n])); sel.addEventListener('change', () => { p.hours[n] = Number(sel.value); rows(); times(); }); l.append(sel); return l; };
-      box.append(pick(0, 'Starts'), pick(1, 'Finishes')); row.append(box);
+      box.append(pick(0, 'Starts'), pick(1, 'Finishes'), day.cloneNode(true)); row.append(box);
     }
     const strip = el('div', 'strip');
     for (let n = 0; n < STEPS; n++) { const { hour } = wall(from + n * 18e5, zones()[i]), c = el('i', kind(hour, p.hours) + (hour < 0.5 ? ' newday' : '')); if (hour % 3 === 0) c.textContent = hour; strip.append(c); }
     row.append(strip); return row;
   }));
 }
+
+/** What everyone else is up to, across every city in the list */
+function world(at) {
+  const all = Object.values(CITIES), n = { night: 0, work: 0, other: 0 }; for (const [zone] of all) { const { hour, day } = clocks.get(zone) ?? clocks.set(zone, wall(at, zone)).get(zone); n[hour < 6 || hour >= 23 ? 'night' : hour >= 9 && hour < 17.5 && (day + 3) % 7 < 5 ? 'work' : 'other'] += 1; }
+  clocks.clear(); const share = (k) => Math.round((n[k] / all.length) * 100); return `Across ${all.length} cities, ${share('night')}% are asleep and ${share('work')}% are at work.`;
+}
+const clocks = new Map();
 
 const listing = () => { const at = moment(); return s.people.map((p) => { const w = wall(at, CITIES[p.city][0]); return `${p.city}: ${dayName(w.day)}, ${clock(w.hour)}`; }).join('\n'); };
 
@@ -60,6 +69,7 @@ function times() {
   const asleep = s.people.filter((_, i) => kinds[i] === 'night').map((p) => p.city), edge = s.people.filter((_, i) => kinds[i] === 'edge').map((p) => p.city);
   $('summary').textContent = asleep.length ? `${names(asleep)} would be asleep.` : edge.length ? `Early or late for ${names(edge)}.` : 'Everyone’s at work. Book it.';
   $('slider').setAttribute('aria-valuetext', s.people.map((p, i) => `${p.city} ${clock(list[i].hour)}`).join(', '));
+  $('world').textContent = world(at);
   globe?.setTime(sun(at), kinds, list.map((w) => clock(w.hour)));
   const custom = s.people.some((p) => p.hours.join() !== OFFICE.join());
   history.replaceState(null, '', `#${new URLSearchParams({ c: s.people.map((p) => p.city).join(','), d: s.date, t: s.step, ...(custom ? { h: s.people.map((p) => p.hours.join('-')).join(',') } : {}) })}`);
@@ -80,6 +90,7 @@ $('slider').addEventListener('input', (e) => { cancelAnimationFrame(slide); s.st
 $('date').addEventListener('change', (e) => { if (e.target.value) { s.date = e.target.value; all(); } });
 $('best').addEventListener('click', () => glide(bestStep(start(), zones(), hours())));
 $('length').addEventListener('change', times);
+$('now').addEventListener('click', () => { s.date = new Date(wall(Date.now(), zones()[0]).day * 864e5).toISOString().slice(0, 10); $('date').value = s.date; rows(); times(); glide(Math.min(STEPS - 1, Math.floor((Date.now() - start()) / 18e5))); });
 
 // The strips themselves can be dragged too
 let sweeping = false;

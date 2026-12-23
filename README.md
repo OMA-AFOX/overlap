@@ -6,7 +6,7 @@ Find a meeting time that suits every city, on a globe that shows who is awake.
 
 ## How it works
 
-Add cities, pick a date and drag along the day. The globe shows where it is light and dark at that moment. Each city can have its own working hours, and the best time is the one that is kindest to whoever has it worst. Send the result as a calendar file or a Google Calendar link. Daylight saving is handled by the browser. The cities, date and time are kept in the page address, so you can share it.
+Add cities, pick a date and drag along the day. The globe shows where it is light and dark at that moment. Each city can have its own working hours, and the best time is the one that is kindest to whoever has it worst. Send the result as a calendar file or a Google Calendar link. Each city shows when it’s light, and a line sums up how much of the world is asleep. Daylight saving is handled by the browser. The cities, date and time are kept in the page address, so you can share it.
 
 ## Files
 

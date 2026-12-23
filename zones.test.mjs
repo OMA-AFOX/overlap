@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CITIES } from './places.js';
-import { bestStep, googleLink, invite, kind, midnight, sun, wall } from './zones.js';
+import { bestStep, daylight, googleLink, invite, kind, midnight, sun, wall } from './zones.js';
 
 test('midnight is right in winter, summer and half-hour zones', () => {
   assert.equal(new Date(midnight('2026-01-15', 'Europe/London')).toISOString(), '2026-01-15T00:00:00.000Z');
@@ -47,4 +47,13 @@ test('invites carry the right moment', () => {
 test('every city has a real time zone and place', () => {
   for (const [name, [zone, lat, lng]] of Object.entries(CITIES)) { assert.doesNotThrow(() => wall(0, zone), name); assert.ok(Math.abs(lat) <= 90 && Math.abs(lng) <= 180, name); }
   assert.ok(Math.abs(CITIES.London[1] - 51.5) < 0.2 && Math.abs(CITIES['New York'][2] + 74) < 0.2 && Math.abs(CITIES['São Paulo'][1] + 23.5) < 0.3);
+});
+
+test('sunrise and sunset are close to the almanac', () => {
+  const at = (date, city) => { const [zone, lat, lng] = CITIES[city]; return daylight(midnight(date, zone), lat, lng, zone); }, near = (a, b) => assert.ok(Math.abs(a - b) < 0.12, `${a} is not near ${b}`);
+  let d = at('2026-06-21', 'London'); near(d.up, 4 + 43 / 60); near(d.down, 21 + 21 / 60);
+  d = at('2026-12-21', 'London'); near(d.up, 8 + 4 / 60); near(d.down, 15 + 53 / 60);
+  d = at('2026-12-21', 'Sydney'); near(d.up, 5 + 41 / 60); near(d.down, 20 + 5 / 60);
+  d = at('2026-12-21', 'New York'); near(d.up, 7 + 17 / 60); near(d.down, 16 + 32 / 60);
+  assert.equal(daylight(midnight('2026-06-21', 'Europe/Oslo'), 78, 15, 'Europe/Oslo'), 'always'); assert.equal(daylight(midnight('2026-12-21', 'Europe/Oslo'), 78, 15, 'Europe/Oslo'), 'never');
 });

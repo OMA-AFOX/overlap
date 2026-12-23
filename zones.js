@@ -58,6 +58,14 @@ export function sun(ms) {
   return { lat: (lat * 180) / Math.PI, lng };
 }
 
+/** When the sun rises and sets on the day that begins at `start`, as hours on the local clock. Good to a few minutes. */
+export function daylight(start, lat, lng, zone) {
+  const middle = start + 12 * 36e5, turn = (((sun(middle).lng - lng + 540) % 360) - 180) / 360, noon = middle + turn * 864e5, tilt = (sun(noon).lat * Math.PI) / 180, l = (lat * Math.PI) / 180;
+  const reach = (Math.sin(-0.0145) - Math.sin(l) * Math.sin(tilt)) / (Math.cos(l) * Math.cos(tilt)); // the edge of the sun shows a little before its middle does
+  if (reach >= 1) return 'never'; if (reach <= -1) return 'always';
+  const half = (Math.acos(reach) / (2 * Math.PI)) * 864e5; return { up: wall(noon - half, zone).hour, down: wall(noon + half, zone).hour };
+}
+
 const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
 const tidy = (t) => t.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
 
